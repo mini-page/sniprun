@@ -8,6 +8,7 @@ import (
 
 	"github.com/mini-page/sniprun/internal/security"
 	"github.com/mini-page/sniprun/internal/snip"
+	"github.com/mini-page/sniprun/internal/store"
 
 	"github.com/spf13/cobra"
 )
@@ -27,7 +28,14 @@ var removeCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		snipName := args[0]
 
-		// Find snip
+		if st, err := store.Open(GetConfigDir()); err == nil {
+			if st.Remove(snipName) {
+				fmt.Printf("Removed snip '%s' from DB\n", snipName)
+				return
+			}
+		}
+
+		// Find YAML snip
 		s, path, err := snip.FindSnip(GetConfigDir(), snipName)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)

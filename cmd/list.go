@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/mini-page/sniprun/internal/snip"
+	"github.com/mini-page/sniprun/internal/store"
 
 	"github.com/spf13/cobra"
 )
@@ -25,14 +26,34 @@ var listCmd = &cobra.Command{
 	Short: "List all available snips",
 	Long:  `Display all installed snips from local and community repositories`,
 	Run: func(cmd *cobra.Command, args []string) {
+		st, _ := store.Open(GetConfigDir())
+		dbEntries := []*store.Entry{}
+		if st != nil {
+			dbEntries = st.List()
+		}
+
 		snips, err := snip.ListSnips(GetConfigDir())
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error loading snips: %v\n", err)
 			os.Exit(1)
 		}
 
+		if len(dbEntries) > 0 {
+			fmt.Printf("Saved Snip DB (%d):\n", len(dbEntries))
+			for _, e := range dbEntries {
+				if listCategory != "" && e.Category != listCategory {
+					continue
+				}
+				fmt.Printf("  %-18s (%dx) -> %s\n", e.Alias, e.UseCount, e.Command)
+			}
+			fmt.Println("")
+		}
+
+		if len(snips) == 0 && len(dbEntries) == 0 {
+			fmt.Println("No snips found. Save one with: snips <command> \"<alias>\"")
+			return
+		}
 		if len(snips) == 0 {
-			fmt.Println("No snips found. Run 'sniprun update' to fetch community snips or 'sniprun add' to create your own.")
 			return
 		}
 

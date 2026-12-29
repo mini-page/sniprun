@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sniprun (snips) | Zoxide-Style Command Snippet Runner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['Fira Code', 'monospace'] }, colors: { win: { dark: '#0c0c0c', panel: '#1e1e1e', accent: '#3b82f6' } } } } }
+    </script>
+    <style>body { background-color: #0c0c0c; color: #e2e8f0; } .active-nav { background-color: rgba(59,130,246,0.1); color: #3b82f6; border-right: 3px solid #3b82f6; }</style>
+</head>
+<body class="flex h-screen overflow-hidden">
+    <aside class="w-64 bg-win-panel border-r border-slate-800 hidden md:flex flex-col">
+        <div class="h-16 flex items-center px-6 border-b border-slate-800">
+            <i class="fa-solid fa-bolt text-win-accent text-xl mr-3"></i>
+            <span class="font-bold text-lg">sniprun</span>
+            <span class="ml-auto text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">v2.0</span>
+        </div>
+        <nav class="flex-1 py-4">
+            <ul class="space-y-1">
+                <li><button onclick="switchTab('home')" class="nav-item w-full text-left px-6 py-3 text-slate-400 hover:text-white active-nav" data-target="home"><i class="fa-solid fa-house w-6"></i> Overview</button></li>
+                <li><button onclick="switchTab('cli')" class="nav-item w-full text-left px-6 py-3 text-slate-400 hover:text-white" data-target="cli"><i class="fa-solid fa-terminal w-6"></i> Zoxide-Style Snips</button></li>
+                <li><button onclick="switchTab('secretjuice')" class="nav-item w-full text-left px-6 py-3 text-purple-400 hover:text-white" data-target="secretjuice"><i class="fa-solid fa-syringe w-6"></i> TheSecretJuice</button></li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-slate-800 space-y-2">
+            <a href="https://github.com/mini-page/sniprun" target="_blank" class="flex items-center justify-center w-full bg-slate-800 hover:bg-slate-700 text-slate-300 py-2 rounded text-sm font-mono"><i class="fa-brands fa-github mr-2"></i> GitHub</a>
+            <a href="https://github.com/mini-page/mean-cli" target="_blank" class="flex items-center justify-center w-full bg-slate-900 hover:bg-slate-800 text-slate-400 py-1.5 rounded text-xs font-mono">Sibling: mean-cli &amp; typer</a>
+        </div>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-6 md:p-12">
+        <section id="home" class="tab-content max-w-5xl mx-auto">
+            <span class="bg-win-accent/10 text-win-accent text-xs font-bold px-2 py-1 rounded uppercase">Go CLI + Fuzzy DB</span>
+            <h1 class="text-4xl md:text-5xl font-bold text-white mt-4 mb-4">Zoxide for <span class="text-win-accent">Shell Commands</span></h1>
+            <p class="text-lg text-slate-400 mb-6">Turn any long command into a short memorable snip, rank by frecency, fuzzy-search, export, and import across machines.</p>
+            <pre class="bg-win-panel border border-slate-800 p-5 rounded-xl font-mono text-sm text-green-400 mb-8">snips winget upgrade --all --force --include-unknown "Winget-All"
+snips Winget-All</pre>
+            <div class="bg-gradient-to-r from-purple-900/40 via-win-panel to-blue-900/30 border border-purple-500/40 rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <span class="bg-purple-500/20 text-purple-300 text-xs font-bold px-2 py-0.5 rounded uppercase">Ecosystem</span>
+                    <h3 class="text-xl font-bold text-white mt-2">Muscle up with <span class="text-purple-400">TheSecretJuice</span></h3>
+                    <p class="text-sm text-slate-400">Use <code>sniprun</code> standalone, or plug it into TheSecretJuice on demand.</p>
+                </div>
+                <button onclick="switchTab('secretjuice')" class="px-5 py-2.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-sm font-medium">Explore TheSecretJuice</button>
+            </div>
+        </section>
+
+        <section id="cli" class="tab-content hidden max-w-5xl mx-auto">
+            <h2 class="text-3xl font-bold text-white mb-6 border-b border-slate-800 pb-4">Commands</h2>
+            <pre class="bg-win-panel border border-slate-800 p-6 rounded-xl font-mono text-sm text-cyan-300 overflow-x-auto">snips &lt;command...&gt; "&lt;Alias&gt;"   # Quick-save a command
+snips &lt;Alias&gt;                    # Run saved command &amp; track frecency
+snips                            # Interactive fuzzy search (fzf or TUI)
+snips export snips.json          # Export snip DB
+snips import snips.json          # Import snip DB</pre>
+        </section>
+
+        <section id="secretjuice" class="tab-content hidden max-w-5xl mx-auto">
+            <h2 class="text-3xl font-bold text-white mb-4 border-b border-slate-800 pb-4"><i class="fa-solid fa-syringe text-purple-400 mr-2"></i> TheSecretJuice Integration</h2>
+            <pre class="bg-win-panel border border-purple-500/30 p-6 rounded-xl font-mono text-sm text-purple-300">run steroid sniprun
+juice-help sniprun</pre>
+        </section>
+    </main>
+    <script>
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(b => {
+                b.classList.toggle('active-nav', b.dataset.target === id);
+                b.classList.toggle('text-white', b.dataset.target === id);
+            });
+        }
+    </script>
+</body>
+</html>

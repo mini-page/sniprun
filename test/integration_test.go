@@ -7,13 +7,19 @@ import (
 )
 
 func TestSniprunCLI(t *testing.T) {
-	cmd := exec.Command("go", "run", "../../main.go", "list")
-	output, err := cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("sniprun command failed: %v\nOutput: %s", err, output)
+	tmp := t.TempDir()
+	saveCmd := exec.Command("go", "run", "../main.go", "--config", tmp, "save", "Hello-Snip", "echo hello")
+	if out, err := saveCmd.CombinedOutput(); err != nil {
+		t.Fatalf("sniprun save failed: %v\nOutput: %s", err, out)
 	}
 
-	if !strings.Contains(string(output), "Available Snips") {
-		t.Errorf("Expected 'Available Snips' in output, got: %s", output)
+	listCmd := exec.Command("go", "run", "../main.go", "--config", tmp, "list")
+	output, err := listCmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("sniprun list failed: %v\nOutput: %s", err, output)
+	}
+
+	if !strings.Contains(string(output), "Hello-Snip") {
+		t.Errorf("Expected 'Hello-Snip' in output, got: %s", output)
 	}
 }
